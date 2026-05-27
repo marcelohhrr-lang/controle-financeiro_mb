@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Controle Financeiro</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f5f5f3;
+      --bg-tertiary: #eeede9;
+      --text-primary: #1a1a18;
+      --text-secondary: #6b6a65;
+      --text-muted: #9e9d98;
+      --border-light: rgba(0,0,0,0.1);
+      --border-mid: rgba(0,0,0,0.18);
+      --border-strong: rgba(0,0,0,0.28);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+      --green: #1D9E75;
+      --green-bg: #EAF3DE;
+      --green-text: #3B6D11;
+      --red: #E24B4A;
+      --red-bg: #FCEBEB;
+      --red-text: #A32D2D;
+      --amber-bg: #FAEEDA;
+      --amber-text: #854F0B;
+      --blue: #378ADD;
+      --blue-bg: #E6F1FB;
+      --blue-text: #185FA5;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-primary: #1e1e1c;
+        --bg-secondary: #2a2a28;
+        --bg-tertiary: #141412;
+        --text-primary: #f0ede8;
+        --text-secondary: #a8a69f;
+        --text-muted: #6b6a65;
+        --border-light: rgba(255,255,255,0.08);
+        --border-mid: rgba(255,255,255,0.14);
+        --border-strong: rgba(255,255,255,0.22);
+        --green: #5DCAA5;
+        --green-bg: #085041;
+        --green-text: #9FE1CB;
+        --red: #F09595;
+        --red-bg: #501313;
+        --red-text: #F7C1C1;
+        --amber-bg: #633806;
+        --amber-text: #FAC775;
+        --blue: #85B7EB;
+        --blue-bg: #0C447C;
+        --blue-text: #B5D4F4;
+      }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+
+    .app-header {
+      max-width: 900px;
+      margin: 0 auto 1.5rem;
+    }
+
+    .app-title {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .app-title i { font-size: 22px; color: var(--green); }
+    .app-subtitle { font-size: 14px; color: var(--text-secondary); margin-top: 2px; }
+
+    .card {
+      background: var(--bg-primary);
+      border: 0.5px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0;
+      background: var(--bg-primary);
+      border: 0.5px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 5px;
+      margin-bottom: 1rem;
+      max-width: 900px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .tab-btn.active {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+    }
+
+    .tab-btn i { font-size: 16px; }
+
+    .tab-content { display: none; max-width: 900px; margin: 0 auto; }
+    .tab-content.active { display: block; }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 1rem;
+    }
+
+    .metric-card {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .metric-value {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .metric-value.green { color: var(--green); }
+    .metric-value.red { color: var(--red); }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 2fr 1.5fr 1.1fr 0.9fr auto;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .form-row-reemb {
+      display: grid;
+      grid-template-columns: 2fr 1.5fr 1.1fr auto;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+
+    .field label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .field input, .field select {
+      font-size: 13px;
+      padding: 8px 10px;
+      border: 0.5px solid var(--border-mid);
+      border-radius: var(--radius-md);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: var(--border-strong);
+      box-shadow: 0 0 0 3px rgba(0,0,0,0.05);
+    }
+
+    .btn-primary {
+      background: var(--text-primary);
+      color: var(--bg-primary);
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 9px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.15s;
+    }
+
+    .btn-primary:hover { opacity: 0.82; }
+
+    .btn-secondary {
+      background: none;
+      border: 0.5px solid var(--border-mid);
+      border-radius: var(--radius-md);
+      padding: 8px 14px;
+      font-size: 13px;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+
+    .btn-secondary:hover { background: var(--bg-secondary); }
+
+    .btn-icon {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 5px 8px;
+      border-radius: var(--radius-md);
+      font-size: 16px;
+      line-height: 1;
+      transition: all 0.15s;
+    }
+
+    .btn-icon:hover { background: var(--bg-secondary); color: var(--red); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 0.5px solid var(--border-light);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 10px 10px;
+      border-bottom: 0.5px solid var(--border-light);
+      color: var(--text-primary);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--bg-secondary); }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 9px;
+      border-radius: 99px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-expense { background: var(--red-bg); color: var(--red-text); }
+    .badge-income { background: var(--green-bg); color: var(--green-text); }
+    .badge-cat { background: var(--bg-secondary); color: var(--text-secondary); border: 0.5px solid var(--border-light); }
+    .badge-pendente { background: var(--amber-bg); color: var(--amber-text); }
+    .badge-aprovado { background: var(--green-bg); color: var(--green-text); }
+
+    .month-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .month-nav button {
+      background: none;
+      border: 0.5px solid var(--border-mid);
+      border-radius: var(--radius-md);
+      padding: 6px 11px;
+      font-size: 14px;
+      cursor: pointer;
+      color: var(--text-primary);
+      transition: background 0.15s;
+    }
+
+    .month-nav button:hover { background: var(--bg-secondary); }
+
+    .month-nav span {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      min-width: 150px;
+      text-align: center;
+    }
+
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .empty-state i { font-size: 32px; display: block; margin-bottom: 8px; }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .status-select {
+      border: 0.5px solid var(--border-light);
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 3px 10px;
+      background: var(--amber-bg);
+      color: var(--amber-text);
+    }
+
+    .status-select.pago {
+      background: var(--green-bg);
+      color: var(--green-text);
+    }
+
+    .btn-income {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.15s;
+      width: 100%;
+      justify-content: center;
+    }
+    .btn-income:hover { opacity: 0.82; }
+
+    .btn-expense {
+      background: var(--red);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.15s;
+      width: 100%;
+      justify-content: center;
+    }
+    .btn-expense:hover { opacity: 0.82; }
+
+    .inv-val { transition: filter 0.2s, opacity 0.2s; }
+    .inv-hidden .inv-val { filter: blur(8px); opacity: 0.45; user-select: none; }
+
+    @media (max-width: 680px) {
+      body { padding: 1rem 0.75rem; }
+      .form-row { grid-template-columns: 1fr 1fr; }
+      .form-row > *:nth-child(1) { grid-column: 1 / -1; }
+      .form-row > *:nth-child(5) { grid-column: 1 / -1; }
+      .form-row-reemb { grid-template-columns: 1fr 1fr; }
+      .form-row-reemb > *:nth-child(1) { grid-column: 1 / -1; }
+      .form-row-reemb > *:nth-child(4) { grid-column: 1 / -1; }
+      .cards-grid { grid-template-columns: 1fr 1fr; }
+      .panels-grid { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="global-loading" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.35); z-index:9999; align-items:center; justify-content:center; flex-direction:column; gap:12px;">
+    <div style="width:40px;height:40px;border:3px solid rgba(255,255,255,0.2);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;"></div>
+    <div style="color:#fff;font-size:14px;font-weight:500;">Sincronizando com a nuvem...</div>
+  </div>
+  <style>@keyframes spin { to { transform: rotate(360deg); } }</style>
+
+  <div class="app-header">
+    <div class="app-title">
+      <i class="ti ti-chart-pie-filled"></i>
+      Controle Financeiro
+    </div>
+    <div class="app-subtitle">Gestão de finanças pessoais e reembolsos da empresa</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('financas', this)">
+      <i class="ti ti-wallet"></i> Finanças pessoais
+    </button>
+    <button class="tab-btn" onclick="showTab('reembolso', this)">
+      <i class="ti ti-receipt"></i> Reembolsos da empresa
+    </button>
+    <button class="tab-btn" onclick="requestInvestPassword(this)">
+      <i class="ti ti-lock"></i> Investimentos
+    </button>
+  </div>
+
+  <!-- ABA FINANÇAS -->
+  <div id="tab-financas" class="tab-content active">
+
+    <div class="row-between">
+      <div class="month-nav">
+        <button onclick="changeMonth(-1)" aria-label="Mês anterior"><i class="ti ti-chevron-left"></i></button>
+        <span id="month-label">—</span>
+        <button onclick="changeMonth(1)" aria-label="Próximo mês"><i class="ti ti-chevron-right"></i></button>
+      </div>
+    </div>
+
+    <div class="cards-grid">
+      <div class="metric-card">
+        <div class="metric-label"><i class="ti ti-trending-up" style="font-size:13px;vertical-align:-1px;margin-right:3px"></i> Entradas</div>
+        <div class="metric-value green" id="total-income">R$ 0,00</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label"><i class="ti ti-trending-down" style="font-size:13px;vertical-align:-1px;margin-right:3px"></i> Despesas</div>
+        <div class="metric-value red" id="total-expense">R$ 0,00</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label"><i class="ti ti-scale" style="font-size:13px;vertical-align:-1px;margin-right:3px"></i> Saldo</div>
+        <div class="metric-value" id="total-balance">R$ 0,00</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label"><i class="ti ti-percentage" style="font-size:13px;vertical-align:-1px;margin-right:3px"></i> Taxa de gastos</div>
+        <div class="metric-value" id="expense-rate">0%</div>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1.6fr; gap: 1rem; margin-bottom: 1rem;">
+      <div class="card">
+        <div class="section-label">Despesas por categoria</div>
+        <div style="position: relative; height: 200px;">
+          <canvas id="catChart" role="img" aria-label="Gráfico de rosca com despesas por categoria"></canvas>
+        </div>
+        <div class="chart-legend" id="cat-legend"></div>
+      </div>
+      <div class="card">
+        <div class="section-label">Entradas vs. despesas — últimos 6 meses</div>
+        <div style="position: relative; height: 200px;">
+          <canvas id="barChart" role="img" aria-label="Gráfico de barras comparando entradas e despesas dos últimos 6 meses"></canvas>
+        </div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#5DCAA5"></span> Entradas</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#F09595"></span> Despesas</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panels-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+      <!-- FORM ENTRADA -->
+      <div class="card form-income" style="margin-bottom:0; border-left: 3px solid var(--green);">
+        <div class="section-label" style="margin-bottom:12px; color: var(--green-text);">
+          <i class="ti ti-trending-up" style="font-size:13px;vertical-align:-1px;margin-right:4px"></i> Adicionar entrada
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="field">
+            <label>Descrição</label>
+            <input type="text" id="i-desc" placeholder="Ex: Salário, Recebimento...">
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+            <div class="field">
+              <label>Categoria</label>
+              <select id="i-cat">
+                <option value="Salário">Salário</option>
+                <option value="Outros ingressos">Outros ingressos</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Valor (R$)</label>
+              <input type="number" id="i-value" placeholder="0,00" min="0" step="0.01">
+            </div>
+          </div>
+          <button class="btn-income" onclick="addIncome()">
+            <i class="ti ti-plus"></i> Adicionar entrada
+          </button>
+        </div>
+      </div>
+      <!-- FORM DESPESA -->
+      <div class="card form-expense" style="margin-bottom:0; border-left: 3px solid var(--red);">
+        <div class="section-label" style="margin-bottom:12px; color: var(--red-text);">
+          <i class="ti ti-trending-down" style="font-size:13px;vertical-align:-1px;margin-right:4px"></i> Adicionar despesa
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="field">
+            <label>Descrição</label>
+            <input type="text" id="e-desc" placeholder="Ex: Aluguel, Cartão, Conta...">
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+            <div class="field">
+              <label>Categoria</label>
+              <select id="e-cat">
+                <option value="Aluguel">Aluguel</option>
+                <option value="Cartão Itaú">Cartão Itaú</option>
+                <option value="Cartão Sicredi">Cartão Sicredi</option>
+                <option value="Cartão C6">Cartão C6</option>
+                <option value="Cartão Nubank">Cartão Nubank</option>
+                <option value="Fiel Torcedor">Fiel Torcedor</option>
+                <option value="Apartamento">Apartamento</option>
+                <option value="Luz">Luz</option>
+                <option value="Net">Net</option>
+                <option value="Mesada Paula">Mesada Paula</option>
+                <option value="Imposto">Imposto</option>
+                <option value="IPTU">IPTU</option>
+                <option value="IPVA">IPVA</option>
+                <option value="Fies">Fies</option>
+                <option value="Convênio Médico">Convênio Médico</option>
+                <option value="Academia">Academia</option>
+                <option value="Detran">Detran</option>
+                <option value="Outros">Outros</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Valor (R$)</label>
+              <input type="number" id="e-value" placeholder="0,00" min="0" step="0.01">
+            </div>
+          </div>
+          <button class="btn-expense" onclick="addExpense()">
+            <i class="ti ti-plus"></i> Adicionar despesa
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panels-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+      <!-- ENTRADAS -->
+      <div class="card" style="margin-bottom:0">
+        <div class="section-label" style="margin-bottom:12px; color: var(--green-text);">
+          <i class="ti ti-trending-up" style="font-size:13px;vertical-align:-1px;margin-right:4px"></i> Entradas do mês
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Descrição</th>
+              <th>Categoria</th>
+              <th style="text-align:right">Valor</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="income-body">
+            <tr><td colspan="4"><div class="empty-state" style="padding:1.5rem 0.5rem"><i class="ti ti-inbox"></i>Sem entradas.</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <!-- DESPESAS -->
+      <div class="card" style="margin-bottom:0">
+        <div class="section-label" style="margin-bottom:12px; color: var(--red-text);">
+          <i class="ti ti-trending-down" style="font-size:13px;vertical-align:-1px;margin-right:4px"></i> Despesas do mês
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Descrição</th>
+              <th>Categoria</th>
+              <th style="text-align:right">Valor</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="expense-body">
+            <tr><td colspan="4"><div class="empty-state" style="padding:1.5rem 0.5rem"><i class="ti ti-inbox"></i>Sem despesas.</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ABA REEMBOLSOS -->
+  <div id="tab-reembolso" class="tab-content">
+
+    <div class="row-between">
+      <div class="month-nav">
+        <button onclick="changeMonthR(-1)" aria-label="Mês anterior"><i class="ti ti-chevron-left"></i></button>
+        <span id="month-label-r">—</span>
+        <button onclick="changeMonthR(1)" aria-label="Próximo mês"><i class="ti ti-chevron-right"></i></button>
+      </div>
+      <button class="btn-secondary" onclick="exportReport()">
+        <i class="ti ti-download"></i> Exportar relatório
+      </button>
+    </div>
+
+    <div class="cards-grid">
+      <div class="metric-card">
+        <div class="metric-label"><i class="ti ti-cash" style="font-size:13px;vertical-align:-1px;margin-right:3px"></i> Total a reembolsar</div>
+        <div class="metric-value" id="r-total">R$ 0,00</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label"><i class="ti ti-clock" style="font-size:13px;vertical-align:-1px;margin-right:3px"></i> Itens pendentes</div>
+        <div class="metric-value" id="r-pending">0</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label"><i class="ti ti-circle-check" style="font-size:13px;vertical-align:-1px;margin-right:3px"></i> Itens pagos</div>
+        <div class="metric-value green" id="r-approved">0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label" style="margin-bottom: 12px;">Adicionar item de reembolso</div>
+      <div class="form-row-reemb">
+        <div class="field">
+          <label>Descrição</label>
+          <input type="text" id="r-desc" placeholder="Ex: Combustível viagem cliente, Material escritório...">
+        </div>
+        <div class="field">
+          <label>Categoria</label>
+          <select id="r-cat">
+            <option value="Papelaria">Papelaria</option>
+            <option value="Combustível">Combustível</option>
+            <option value="Pedágio">Pedágio</option>
+            <option value="Estacionamento">Estacionamento</option>
+            <option value="Outros">Outros</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Valor (R$)</label>
+          <input type="number" id="r-value" placeholder="0,00" min="0" step="0.01">
+        </div>
+        <button class="btn-primary" onclick="addReimbursement()">
+          <i class="ti ti-plus"></i> Adicionar
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label" style="margin-bottom: 12px;">
+        Itens de reembolso — <span id="r-month-name"></span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Descrição</th>
+            <th>Categoria</th>
+            <th>Status</th>
+            <th style="text-align:right">Valor</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="reimbursements-body">
+          <tr>
+            <td colspan="6">
+              <div class="empty-state">
+                <i class="ti ti-inbox"></i>
+                Nenhum item de reembolso neste mês.
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- ABA INVESTIMENTOS -->
+  <div id="tab-investimentos" class="tab-content">
+
+    <!-- LOCK SCREEN -->
+    <div id="inv-lock" style="display:flex; align-items:center; justify-content:center; min-height:320px;">
+      <div class="card" style="max-width:340px; width:100%; text-align:center; padding:2rem;">
+        <div style="width:56px;height:56px;border-radius:50%;background:var(--blue-bg);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
+          <i class="ti ti-lock" style="font-size:26px;color:var(--blue-text)"></i>
+        </div>
+        <div style="font-size:16px;font-weight:600;color:var(--text-primary);margin-bottom:6px;">Acesso restrito</div>
+        <div style="font-size:13px;color:var(--text-secondary);margin-bottom:1.25rem;">Digite a senha para acessar a carteira de investimentos.</div>
+        <div class="field" style="margin-bottom:10px;text-align:left">
+          <label>Senha</label>
+          <input type="password" id="inv-pwd" placeholder="••••••" maxlength="10" style="letter-spacing:4px;font-size:16px;text-align:center">
+        </div>
+        <div id="inv-pwd-error" style="font-size:12px;color:var(--red);margin-bottom:8px;display:none;">Senha incorreta. Tente novamente.</div>
+        <button class="btn-primary" style="width:100%;justify-content:center" onclick="checkInvestPassword()">
+          <i class="ti ti-lock-open"></i> Entrar
+        </button>
+      </div>
+    </div>
+
+    <!-- CONTEÚDO (oculto até senha correta) -->
+    <div id="inv-content" style="display:none;">
+
+      <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
+        <button class="btn-secondary" id="inv-toggle-btn" onclick="toggleInvValues()" style="font-size:12px; padding:6px 12px; gap:6px;">
+          <i class="ti ti-eye-off" id="inv-toggle-icon"></i>
+          <span id="inv-toggle-label">Ocultar valores</span>
+        </button>
+      </div>
+
+      <div class="cards-grid" id="inv-cards-wrap" style="grid-template-columns: repeat(auto-fit, minmax(180px,1fr));">
+        <div class="metric-card">
+          <div class="metric-label"><i class="ti ti-building-bank" style="font-size:13px;vertical-align:-1px;margin-right:3px"></i> Total investido</div>
+          <div class="metric-value inv-val" id="inv-total" style="color:var(--blue)">R$ 0,00</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label"><i class="ti ti-cash" style="font-size:13px;vertical-align:-1px;margin-right:3px"></i> Em bancos</div>
+          <div class="metric-value inv-val" id="inv-banks">R$ 0,00</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label"><i class="ti ti-user-dollar" style="font-size:13px;vertical-align:-1px;margin-right:3px"></i> Empréstimos</div>
+          <div class="metric-value inv-val" id="inv-loans">R$ 0,00</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label"><i class="ti ti-coin" style="font-size:13px;vertical-align:-1px;margin-right:3px"></i> Dinheiro / outros</div>
+          <div class="metric-value inv-val" id="inv-cash">R$ 0,00</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-label" style="margin-bottom:12px;">
+          <i class="ti ti-plus" style="font-size:13px;vertical-align:-1px;margin-right:4px"></i> Adicionar / atualizar valor
+        </div>
+        <div style="display:grid; grid-template-columns: 2fr 1.5fr 1fr auto; gap:8px; align-items:end;">
+          <div class="field">
+            <label>Descrição</label>
+            <input type="text" id="inv-desc" placeholder="Ex: CDB, Rendimento...">
+          </div>
+          <div class="field">
+            <label>Conta / banco</label>
+            <select id="inv-cat">
+              <option value="Banco Itaú">Banco Itaú</option>
+              <option value="Banco Sicredi">Banco Sicredi</option>
+              <option value="Banco C6">Banco C6</option>
+              <option value="Banco Inter">Banco Inter</option>
+              <option value="Banco Inter PJ">Banco Inter PJ</option>
+              <option value="Banco Nubank">Banco Nubank</option>
+              <option value="Empréstimo (Caio)">Empréstimo (Caio)</option>
+              <option value="Empréstimo (Kleber)">Empréstimo (Kleber)</option>
+              <option value="Dinheiro">Dinheiro</option>
+              <option value="Comissão Pendente">Comissão Pendente</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Valor (R$)</label>
+            <input type="number" id="inv-value" placeholder="0,00" min="0" step="0.01">
+          </div>
+          <button class="btn-primary" style="background:var(--blue);color:#fff" onclick="addInvestment()">
+            <i class="ti ti-plus"></i> Adicionar
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-label" style="margin-bottom:12px;">Carteira de investimentos</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Descrição</th>
+              <th>Conta / banco</th>
+              <th style="text-align:right">Valor</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="investments-body">
+            <tr><td colspan="5"><div class="empty-state"><i class="ti ti-inbox"></i>Nenhum investimento registrado.</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+          <div class="section-label" style="margin-bottom:0;">Evolução anual dos investimentos</div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button class="btn-secondary" style="padding:5px 10px;font-size:12px" onclick="changeInvYear(-1)"><i class="ti ti-chevron-left"></i></button>
+            <span id="inv-year-label" style="font-size:14px;font-weight:600;min-width:50px;text-align:center"></span>
+            <button class="btn-secondary" style="padding:5px 10px;font-size:12px" onclick="changeInvYear(1)"><i class="ti ti-chevron-right"></i></button>
+          </div>
+        </div>
+        <div style="position:relative; height:220px;">
+          <canvas id="invYearChart" role="img" aria-label="Gráfico de linha mostrando evolução mensal dos investimentos no ano"></canvas>
+        </div>
+        <div id="inv-year-summary" style="display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font-size:12px;color:var(--text-secondary);"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <div class="section-label" style="margin-bottom:0;">Relatório mensal — <span id="inv-report-month"></span></div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-secondary" style="padding:5px 10px;font-size:12px" onclick="changeInvMonth(-1)"><i class="ti ti-chevron-left"></i></button>
+            <button class="btn-secondary" style="padding:5px 10px;font-size:12px" onclick="changeInvMonth(1)"><i class="ti ti-chevron-right"></i></button>
+            <button class="btn-secondary" onclick="exportInvReport()" style="font-size:12px;padding:5px 12px;">
+              <i class="ti ti-download"></i> Exportar
+            </button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Descrição</th>
+              <th>Conta / banco</th>
+              <th style="text-align:right">Valor</th>
+            </tr>
+          </thead>
+          <tbody id="inv-report-body">
+            <tr><td colspan="4"><div class="empty-state" style="padding:1.5rem"><i class="ti ti-inbox"></i>Sem lançamentos neste mês.</div></td></tr>
+          </tbody>
+        </table>
+        <div id="inv-report-total" style="text-align:right;font-size:14px;font-weight:600;padding:10px 10px 0;color:var(--blue);border-top:0.5px solid var(--border-light);margin-top:8px;"></div>
+      </div>
+
+      <div style="text-align:right; margin-top:-0.5rem;">
+        <button class="btn-secondary" onclick="lockInvestments()" style="font-size:12px; padding:6px 12px;">
+          <i class="ti ti-lock"></i> Bloquear aba
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const MONTHS = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+    const CAT_COLORS = {
+      'Aluguel':'#378ADD','Cartão Itaú':'#E24B4A','Cartão Sicredi':'#EF9F27',
+      'Cartão C6':'#534AB7','Cartão Nubank':'#D4537E','Fiel Torcedor':'#D85A30',
+      'Apartamento':'#1D9E75','Luz':'#FAC775','Net':'#73726c',
+      'Mesada Paula':'#5DCAA5','Imposto':'#A32D2D','IPTU':'#185FA5',
+      'IPVA':'#3B6D11','Fies':'#185FA5','Convênio Médico':'#1D9E75','Academia':'#D85A30','Detran':'#A32D2D','Outros':'#888780',
+      'Salário':'#1D9E75','Outros ingressos':'#5DCAA5'
+    };
+
+    const now = new Date();
+    let viewMonth = now.getMonth();
+    let viewYear = now.getFullYear();
+    let viewMonthR = now.getMonth();
+    let viewYearR = now.getFullYear();
+
+    // ─── SUPABASE CONFIG ───────────────────────────────────────────
+    const SB_URL = 'https://qvhqtfwomlcdxyusomzr.supabase.co';
+    const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF2aHF0ZndvbWxjZHh5dXNvbXpyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5MDc4ODksImV4cCI6MjA5NTQ4Mzg4OX0.KnQIVcbtWQXqYwoS4LbM2gHSoIQ6J1F1FvAMsMZG-Ww';
+    const SB_HEADERS = {
+      'Content-Type': 'application/json',
+      'apikey': SB_KEY,
+      'Authorization': 'Bearer ' + SB_KEY,
+      'Prefer': 'return=representation'
+    };
+
+    async function sbGet(table, params = '') {
+      try {
+        const r = await fetch(`${SB_URL}/rest/v1/${table}?${params}`, { headers: SB_HEADERS });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      } catch(e) {
+        console.warn('Supabase GET falhou:', e);
+        return [];
+      }
+    }
+    async function sbInsert(table, body) {
+      try {
+        const r = await fetch(`${SB_URL}/rest/v1/${table}`, {
+          method: 'POST', headers: SB_HEADERS, body: JSON.stringify(body)
+        });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      } catch(e) {
+        console.warn('Supabase INSERT falhou:', e);
+        return null;
+      }
+    }
+    async function sbUpdate(table, id, body) {
+      try {
+        await fetch(`${SB_URL}/rest/v1/${table}?id=eq.${id}`, {
+          method: 'PATCH', headers: SB_HEADERS, body: JSON.stringify(body)
+        });
+      } catch(e) { console.warn('Supabase UPDATE falhou:', e); }
+    }
+    async function sbDelete(table, id) {
+      try {
+        await fetch(`${SB_URL}/rest/v1/${table}?id=eq.${id}`, {
+          method: 'DELETE', headers: SB_HEADERS
+        });
+      } catch(e) { console.warn('Supabase DELETE falhou:', e); }
+    }
+
+    // Fallback localStorage
+    function saveLocal() {
+      try {
+        localStorage.setItem('fin_transactions', JSON.stringify(transactions));
+        localStorage.setItem('fin_reimbursements', JSON.stringify(reimbursements));
+        localStorage.setItem('fin_investments', JSON.stringify(investments));
+      } catch(e) {}
+    }
+    function loadLocal() {
+      try {
+        transactions   = JSON.parse(localStorage.getItem('fin_transactions')   || '[]');
+        reimbursements = JSON.parse(localStorage.getItem('fin_reimbursements') || '[]');
+        investments    = JSON.parse(localStorage.getItem('fin_investments')    || '[]');
+      } catch(e) {}
+    }
+
+    // ─── STATE ────────────────────────────────────────────────────
+    let transactions = [];
+    let reimbursements = [];
+    let investments = [];
+    let investUnlocked = false;
+
+    // ─── LOAD ALL DATA ────────────────────────────────────────────
+    async function loadAll() {
+      showLoading(true);
+      // Carrega localStorage imediatamente para a UI funcionar
+      loadLocal();
+      renderFinancas();
+      renderReembolsos();
+      // Tenta sincronizar com Supabase em paralelo
+      try {
+        const [txs, reimbs, invs] = await Promise.all([
+          sbGet('transactions', 'order=created_at.asc'),
+          sbGet('reimbursements', 'order=created_at.asc'),
+          sbGet('investments', 'order=created_at.asc')
+        ]);
+        if (txs && txs.length > 0) {
+          transactions = txs.map(r => ({ ...r, desc: r.descricao }));
+        }
+        if (reimbs && reimbs.length > 0) {
+          reimbursements = reimbs.map(r => ({ ...r, desc: r.descricao }));
+        }
+        if (invs && invs.length > 0) {
+          investments = invs.map(r => ({ ...r, desc: r.descricao }));
+        }
+        saveLocal();
+      } catch(e) {
+        console.warn('Supabase indisponível, usando dados locais:', e);
+      }
+      showLoading(false);
+      renderFinancas();
+      renderReembolsos();
+    }
+
+    function showLoading(on) {
+      let el = document.getElementById('global-loading');
+      if (!el) return;
+      el.style.display = on ? 'flex' : 'none';
+    }
+
+    function fmt(v) {
+      return 'R$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function getKey(m, y) { return y + '-' + String(m + 1).padStart(2, '0'); }
+
+    function showTab(tab, btn) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function changeMonth(dir) {
+      viewMonth += dir;
+      if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+      if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+      renderFinancas();
+    }
+
+    function changeMonthR(dir) {
+      viewMonthR += dir;
+      if (viewMonthR > 11) { viewMonthR = 0; viewYearR++; }
+      if (viewMonthR < 0) { viewMonthR = 11; viewYearR--; }
+      renderReembolsos();
+    }
+
+    let catChartInst = null, barChartInst = null;
+
+    function renderFinancas() {
+      document.getElementById('month-label').textContent = MONTHS[viewMonth] + ' ' + viewYear;
+      const key = getKey(viewMonth, viewYear);
+      const txs = transactions.filter(t => t.key === key);
+      const income = txs.filter(t => t.type === 'income').reduce((a, b) => a + b.value, 0);
+      const expense = txs.filter(t => t.type === 'expense').reduce((a, b) => a + b.value, 0);
+      const balance = income - expense;
+      const rate = income > 0 ? Math.round(expense / income * 100) : 0;
+
+      document.getElementById('total-income').textContent = fmt(income);
+      document.getElementById('total-expense').textContent = fmt(expense);
+      const balEl = document.getElementById('total-balance');
+      balEl.textContent = fmt(balance);
+      balEl.className = 'metric-value ' + (balance >= 0 ? 'green' : 'red');
+      document.getElementById('expense-rate').textContent = rate + '%';
+
+      const incomeBody = document.getElementById('income-body');
+      const expenseBody = document.getElementById('expense-body');
+      const incomeTxs = txs.filter(t => t.type === 'income');
+      const expenseTxs = txs.filter(t => t.type === 'expense');
+
+      function renderRows(list, type) {
+        if (!list.length) {
+          return `<tr><td colspan="4"><div class="empty-state" style="padding:1.5rem 0.5rem"><i class="ti ti-inbox"></i>Sem ${type === 'income' ? 'entradas' : 'despesas'}.</div></td></tr>`;
+        }
+        return list.slice().reverse().map(t => `
+          <tr>
+            <td>${escHtml(t.desc)}</td>
+            <td><span class="badge badge-cat">${escHtml(t.cat)}</span></td>
+            <td style="text-align:right; font-weight:600; color:${t.type === 'income' ? 'var(--green)' : 'var(--red)'}; white-space:nowrap">
+              ${t.type === 'income' ? '+' : '−'}${fmt(t.value)}
+            </td>
+            <td><button class="btn-icon" onclick="delTransaction('${t.id}')" aria-label="Remover"><i class="ti ti-trash"></i></button></td>
+          </tr>`).join('');
+      }
+
+      incomeBody.innerHTML = renderRows(incomeTxs, 'income');
+      expenseBody.innerHTML = renderRows(expenseTxs, 'expense');
+
+      const expTxs = txs.filter(t => t.type === 'expense');
+      const catTotals = {};
+      expTxs.forEach(t => { catTotals[t.cat] = (catTotals[t.cat] || 0) + t.value; });
+      const catKeys = Object.keys(catTotals);
+      const catVals = catKeys.map(k => catTotals[k]);
+      const catCols = catKeys.map(k => CAT_COLORS[k] || '#888');
+
+      if (catChartInst) catChartInst.destroy();
+      catChartInst = new Chart(document.getElementById('catChart'), {
+        type: 'doughnut',
+        data: { labels: catKeys, datasets: [{ data: catVals, backgroundColor: catCols, borderWidth: 3, borderColor: getComputedStyle(document.documentElement).getPropertyValue('--bg-primary').trim() || '#fff', hoverOffset: 4 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, cutout: '65%' }
+      });
+
+      const legend = document.getElementById('cat-legend');
+      if (!catKeys.length) {
+        legend.innerHTML = '<span style="color:var(--text-muted);font-size:13px">Sem despesas registradas neste mês.</span>';
+      } else {
+        legend.innerHTML = catKeys.map((k, i) => `
+          <span class="legend-item">
+            <span class="legend-dot" style="background:${catCols[i]}"></span>
+            ${escHtml(k)} — <strong>${fmt(catVals[i])}</strong>
+          </span>`).join('');
+      }
+
+      const last6 = [];
+      for (let i = 5; i >= 0; i--) {
+        let m = viewMonth - i; let y = viewYear;
+        if (m < 0) { m += 12; y--; }
+        const k = getKey(m, y);
+        const mTxs = transactions.filter(t => t.key === k);
+        last6.push({
+          label: MONTHS[m].substring(0, 3),
+          income: mTxs.filter(t => t.type === 'income').reduce((a, b) => a + b.value, 0),
+          expense: mTxs.filter(t => t.type === 'expense').reduce((a, b) => a + b.value, 0)
+        });
+      }
+
+      if (barChartInst) barChartInst.destroy();
+      barChartInst = new Chart(document.getElementById('barChart'), {
+        type: 'bar',
+        data: {
+          labels: last6.map(m => m.label),
+          datasets: [
+            { label: 'Entradas', data: last6.map(m => m.income), backgroundColor: '#5DCAA5', borderRadius: 5, borderSkipped: false },
+            { label: 'Despesas', data: last6.map(m => m.expense), backgroundColor: '#F09595', borderRadius: 5, borderSkipped: false }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#888' } },
+            y: { grid: { color: 'rgba(128,128,128,0.1)' }, ticks: { color: '#888', callback: v => 'R$' + (v >= 1000 ? (v/1000).toFixed(0) + 'k' : v) } }
+          }
+        }
+      });
+    }
+
+    async function addIncome() {
+      const desc = document.getElementById('i-desc').value.trim();
+      const cat = document.getElementById('i-cat').value;
+      const value = parseFloat(document.getElementById('i-value').value);
+      if (!desc || !value || value <= 0) { alert('Preencha a descrição e o valor.'); return; }
+      const row = { id: Date.now() + '', key: getKey(viewMonth, viewYear), descricao: desc, cat, value, type: 'income' };
+      setFormLoading('i-desc', true);
+      transactions.push({ ...row, desc });
+      saveLocal();
+      renderFinancas();
+      await sbInsert('transactions', row);
+      document.getElementById('i-desc').value = '';
+      document.getElementById('i-value').value = '';
+      setFormLoading('i-desc', false);
+    }
+
+    async function addExpense() {
+      const desc = document.getElementById('e-desc').value.trim();
+      const cat = document.getElementById('e-cat').value;
+      const value = parseFloat(document.getElementById('e-value').value);
+      if (!desc || !value || value <= 0) { alert('Preencha a descrição e o valor.'); return; }
+      const row = { id: Date.now() + '', key: getKey(viewMonth, viewYear), descricao: desc, cat, value, type: 'expense' };
+      setFormLoading('e-desc', true);
+      transactions.push({ ...row, desc });
+      saveLocal();
+      renderFinancas();
+      await sbInsert('transactions', row);
+      document.getElementById('e-desc').value = '';
+      document.getElementById('e-value').value = '';
+      setFormLoading('e-desc', false);
+    }
+
+    async function delTransaction(id) {
+      if (!confirm('Remover este lançamento?')) return;
+      await sbDelete('transactions', id);
+      transactions = transactions.filter(t => t.id !== id);
+      renderFinancas();
+    }
+
+    function renderReembolsos() {
+      const key = getKey(viewMonthR, viewYearR);
+      document.getElementById('month-label-r').textContent = MONTHS[viewMonthR] + ' ' + viewYearR;
+      document.getElementById('r-month-name').textContent = MONTHS[viewMonthR] + ' ' + viewYearR;
+      const items = reimbursements.filter(r => r.key === key);
+      const total = items.reduce((a, b) => a + b.value, 0);
+      const pending = items.filter(r => r.status === 'pendente').length;
+      const approved = items.filter(r => r.status === 'pago').length;
+      document.getElementById('r-total').textContent = fmt(total);
+      document.getElementById('r-pending').textContent = pending;
+      document.getElementById('r-approved').textContent = approved;
+
+      const tbody = document.getElementById('reimbursements-body');
+      if (!items.length) {
+        tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><i class="ti ti-inbox"></i>Nenhum item de reembolso neste mês.</div></td></tr>';
+      } else {
+        tbody.innerHTML = items.slice().reverse().map(r => `
+          <tr>
+            <td style="color:var(--text-secondary);white-space:nowrap">${escHtml(r.date)}</td>
+            <td>${escHtml(r.desc)}</td>
+            <td><span class="badge badge-cat">${escHtml(r.cat)}</span></td>
+            <td>
+              <select class="status-select ${r.status}" onchange="toggleStatus('${r.id}', this.value)" aria-label="Status do reembolso">
+                <option value="pendente" ${r.status === 'pendente' ? 'selected' : ''}>Pendente</option>
+                <option value="pago" ${r.status === 'pago' ? 'selected' : ''}>Pago</option>
+              </select>
+            </td>
+            <td style="text-align:right; font-weight:600">${fmt(r.value)}</td>
+            <td><button class="btn-icon" onclick="delReimbursement('${r.id}')" aria-label="Remover item"><i class="ti ti-trash"></i></button></td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    async function addReimbursement() {
+      const desc = document.getElementById('r-desc').value.trim();
+      const cat = document.getElementById('r-cat').value;
+      const value = parseFloat(document.getElementById('r-value').value);
+      if (!desc || !value || value <= 0) { alert('Preencha a descrição e o valor corretamente.'); return; }
+      const date = new Date().toLocaleDateString('pt-BR');
+      const row = { id: Date.now() + '', key: getKey(viewMonthR, viewYearR), descricao: desc, cat, value, status: 'pendente', date };
+      setFormLoading('r-desc', true);
+      reimbursements.push({ ...row, desc });
+      saveLocal();
+      renderReembolsos();
+      await sbInsert('reimbursements', row);
+      document.getElementById('r-desc').value = '';
+      document.getElementById('r-value').value = '';
+      setFormLoading('r-desc', false);
+    }
+
+    async function delReimbursement(id) {
+      if (!confirm('Remover este item de reembolso?')) return;
+      await sbDelete('reimbursements', id);
+      reimbursements = reimbursements.filter(r => r.id !== id);
+      renderReembolsos();
+    }
+
+    async function toggleStatus(id, status) {
+      await sbUpdate('reimbursements', id, { status });
+      const r = reimbursements.find(r => r.id === id);
+      if (r) r.status = status;
+      renderReembolsos();
+    }
+
+    function exportReport() {
+      const key = getKey(viewMonthR, viewYearR);
+      const items = reimbursements.filter(r => r.key === key);
+      if (!items.length) { alert('Nenhum item para exportar neste mês.'); return; }
+      const total = items.reduce((a, b) => a + b.value, 0);
+      const mesAno = MONTHS[viewMonthR] + ' ' + viewYearR;
+      let txt = '';
+      txt += '╔══════════════════════════════════════════════════════════╗\n';
+      txt += '║         RELATÓRIO DE REEMBOLSOS — ' + mesAno.toUpperCase().padEnd(22) + '║\n';
+      txt += '╚══════════════════════════════════════════════════════════╝\n\n';
+      txt += 'Data de emissão: ' + new Date().toLocaleDateString('pt-BR') + '\n\n';
+      txt += '─'.repeat(72) + '\n';
+      txt += 'DATA          CATEGORIA                  DESCRIÇÃO                    VALOR        STATUS\n';
+      txt += '─'.repeat(72) + '\n';
+      items.forEach(r => {
+        const date = r.date.padEnd(12);
+        const cat = r.cat.padEnd(26);
+        const desc = r.desc.substring(0, 28).padEnd(28);
+        const val = fmt(r.value).padStart(12);
+        const status = r.status.toUpperCase();
+        txt += `${date}  ${cat}  ${desc}  ${val}  ${status}\n`;
+      });
+      txt += '─'.repeat(72) + '\n';
+      txt += 'TOTAL: ' + fmt(total) + '\n\n';
+      txt += 'Pendentes: ' + items.filter(r => r.status === 'pendente').length + ' item(s)\n';
+      txt += 'Pagos: ' + items.filter(r => r.status === 'pago').length + ' item(s)\n\n';
+      txt += '─'.repeat(72) + '\n';
+      txt += 'Gerado automaticamente pelo Controle Financeiro\n';
+      const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'reembolsos_' + MONTHS[viewMonthR].toLowerCase() + '_' + viewYearR + '.txt';
+      a.click();
+    }
+
+    function escHtml(str) {
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function setFormLoading(inputId, on) {
+      const el = document.getElementById(inputId);
+      if (el) el.disabled = on;
+    }
+
+    let invValuesHidden = false;
+
+    function toggleInvValues() {
+      invValuesHidden = !invValuesHidden;
+      const wrap = document.getElementById('inv-cards-wrap');
+      const icon = document.getElementById('inv-toggle-icon');
+      const label = document.getElementById('inv-toggle-label');
+      if (invValuesHidden) {
+        wrap.classList.add('inv-hidden');
+        icon.className = 'ti ti-eye';
+        label.textContent = 'Mostrar valores';
+      } else {
+        wrap.classList.remove('inv-hidden');
+        icon.className = 'ti ti-eye-off';
+        label.textContent = 'Ocultar valores';
+      }
+    }
+
+    function requestInvestPassword(btn) {
+      if (investUnlocked) {
+        showTab('investimentos', btn);
+        return;
+      }
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-investimentos').classList.add('active');
+      btn.classList.add('active');
+      document.getElementById('inv-lock').style.display = 'flex';
+      document.getElementById('inv-content').style.display = 'none';
+      setTimeout(() => document.getElementById('inv-pwd').focus(), 100);
+    }
+
+    function checkInvestPassword() {
+      const pwd = document.getElementById('inv-pwd').value;
+      const errEl = document.getElementById('inv-pwd-error');
+      if (pwd === '231004') {
+        investUnlocked = true;
+        invValuesHidden = false;
+        document.getElementById('inv-cards-wrap').classList.remove('inv-hidden');
+        document.getElementById('inv-toggle-icon').className = 'ti ti-eye-off';
+        document.getElementById('inv-toggle-label').textContent = 'Ocultar valores';
+        document.getElementById('inv-lock').style.display = 'none';
+        document.getElementById('inv-content').style.display = 'block';
+        document.getElementById('inv-pwd').value = '';
+        errEl.style.display = 'none';
+        renderInvestimentos();
+      } else {
+        errEl.style.display = 'block';
+        document.getElementById('inv-pwd').value = '';
+        document.getElementById('inv-pwd').focus();
+      }
+    }
+
+    function lockInvestments() {
+      investUnlocked = false;
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-financas').classList.add('active');
+      document.querySelector('.tab-btn').classList.add('active');
+    }
+
+    const INV_BANK_CATS = ['Banco Itaú','Banco Sicredi','Banco C6','Banco Inter','Banco Inter PJ','Banco Nubank'];
+    const INV_LOAN_CATS = ['Empréstimo (Caio)','Empréstimo (Kleber)'];
+    const INV_COLORS = {
+      'Banco Itaú':'#E24B4A','Banco Sicredi':'#1D9E75','Banco C6':'#534AB7',
+      'Banco Inter':'#D85A30','Banco Inter PJ':'#EF9F27','Banco Nubank':'#820AD1',
+      'Empréstimo (Caio)':'#378ADD','Empréstimo (Kleber)':'#D4537E',
+      'Dinheiro':'#3B6D11','Comissão Pendente':'#888780'
+    };
+
+    let invYearChartInst = null;
+    let invViewYear = now.getFullYear();
+    let invViewMonth = now.getMonth();
+
+    function changeInvYear(dir) {
+      invViewYear += dir;
+      renderInvestimentos();
+    }
+
+    function changeInvMonth(dir) {
+      invViewMonth += dir;
+      if (invViewMonth > 11) { invViewMonth = 0; invViewYear++; }
+      if (invViewMonth < 0) { invViewMonth = 11; invViewYear--; }
+      renderInvMonthReport();
+    }
+
+    function renderInvestimentos() {
+      const items = investments;
+      const total = items.reduce((a, b) => a + b.value, 0);
+      const banks = items.filter(i => INV_BANK_CATS.includes(i.cat)).reduce((a, b) => a + b.value, 0);
+      const loans = items.filter(i => INV_LOAN_CATS.includes(i.cat)).reduce((a, b) => a + b.value, 0);
+      const cash = items.filter(i => !INV_BANK_CATS.includes(i.cat) && !INV_LOAN_CATS.includes(i.cat)).reduce((a, b) => a + b.value, 0);
+
+      document.getElementById('inv-total').textContent = fmt(total);
+      document.getElementById('inv-banks').textContent = fmt(banks);
+      document.getElementById('inv-loans').textContent = fmt(loans);
+      document.getElementById('inv-cash').textContent = fmt(cash);
+
+      const tbody = document.getElementById('investments-body');
+      if (!items.length) {
+        tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><i class="ti ti-inbox"></i>Nenhum investimento registrado.</div></td></tr>';
+      } else {
+        tbody.innerHTML = items.slice().reverse().map(inv => `
+          <tr>
+            <td style="color:var(--text-secondary);white-space:nowrap">${escHtml(inv.date)}</td>
+            <td>${escHtml(inv.desc)}</td>
+            <td>
+              <span class="badge" style="background:${INV_COLORS[inv.cat]+'22'};color:${INV_COLORS[inv.cat]};border:0.5px solid ${INV_COLORS[inv.cat]+'55'}">
+                ${escHtml(inv.cat)}
+              </span>
+            </td>
+            <td style="text-align:right;font-weight:600;color:var(--blue)">${fmt(inv.value)}</td>
+            <td><button class="btn-icon" onclick="delInvestment('${inv.id}')" aria-label="Remover"><i class="ti ti-trash"></i></button></td>
+          </tr>`).join('');
+      }
+
+      renderInvYearChart();
+      renderInvMonthReport();
+    }
+
+    function parseInvDate(dateStr) {
+      const parts = dateStr.split('/');
+      if (parts.length === 3) return new Date(+parts[2], +parts[1]-1, +parts[0]);
+      return new Date(dateStr);
+    }
+
+    function renderInvYearChart() {
+      document.getElementById('inv-year-label').textContent = invViewYear;
+      const monthlyTotals = Array(12).fill(0);
+      investments.forEach(inv => {
+        const d = parseInvDate(inv.date);
+        if (d.getFullYear() === invViewYear) {
+          monthlyTotals[d.getMonth()] += inv.value;
+        }
+      });
+
+      const cumulative = [];
+      let running = 0;
+      for (let i = 0; i < 12; i++) {
+        running += monthlyTotals[i];
+        cumulative.push(running > 0 ? running : null);
+      }
+
+      const maxVal = Math.max(...cumulative.filter(v => v !== null), 0);
+      const minVal = Math.min(...cumulative.filter(v => v !== null), 0);
+      const diff = cumulative.filter(v=>v!==null);
+      const trend = diff.length >= 2 ? diff[diff.length-1] - diff[0] : 0;
+
+      const summaryEl = document.getElementById('inv-year-summary');
+      summaryEl.innerHTML = `
+        <span style="display:flex;align-items:center;gap:4px">
+          <span style="width:10px;height:10px;border-radius:50%;background:#378ADD"></span>
+          Total acumulado no ano: <strong>${fmt(running)}</strong>
+        </span>
+        <span style="display:flex;align-items:center;gap:4px;color:${trend>=0?'#1D9E75':'#E24B4A'}">
+          <i class="ti ti-trending-${trend>=0?'up':'down'}" style="font-size:13px"></i>
+          Variação: <strong>${trend>=0?'+':''}${fmt(trend)}</strong>
+        </span>`;
+
+      if (invYearChartInst) invYearChartInst.destroy();
+      invYearChartInst = new Chart(document.getElementById('invYearChart'), {
+        type: 'line',
+        data: {
+          labels: MONTHS.map(m => m.substring(0,3)),
+          datasets: [{
+            label: 'Total acumulado',
+            data: cumulative,
+            borderColor: '#378ADD',
+            backgroundColor: 'rgba(55,138,221,0.08)',
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: '#378ADD',
+            pointRadius: 5,
+            pointHoverRadius: 7,
+            spanGaps: false
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#888' } },
+            y: {
+              grid: { color: 'rgba(128,128,128,0.1)' },
+              ticks: { color: '#888', callback: v => 'R$' + (v >= 1000 ? (v/1000).toFixed(0)+'k' : v) }
+            }
+          }
+        }
+      });
+    }
+
+    function renderInvMonthReport() {
+      document.getElementById('inv-report-month').textContent = MONTHS[invViewMonth] + ' ' + invViewYear;
+      const items = investments.filter(inv => {
+        const d = parseInvDate(inv.date);
+        return d.getMonth() === invViewMonth && d.getFullYear() === invViewYear;
+      });
+      const total = items.reduce((a,b)=>a+b.value,0);
+      const tbody = document.getElementById('inv-report-body');
+      if (!items.length) {
+        tbody.innerHTML = '<tr><td colspan="4"><div class="empty-state" style="padding:1.5rem"><i class="ti ti-inbox"></i>Sem lançamentos neste mês.</div></td></tr>';
+        document.getElementById('inv-report-total').textContent = '';
+      } else {
+        tbody.innerHTML = items.map(inv => `
+          <tr>
+            <td style="color:var(--text-secondary);white-space:nowrap">${escHtml(inv.date)}</td>
+            <td>${escHtml(inv.desc)}</td>
+            <td><span class="badge" style="background:${INV_COLORS[inv.cat]+'22'};color:${INV_COLORS[inv.cat]};border:0.5px solid ${INV_COLORS[inv.cat]+'55'}">${escHtml(inv.cat)}</span></td>
+            <td style="text-align:right;font-weight:600;color:var(--blue)">${fmt(inv.value)}</td>
+          </tr>`).join('');
+        document.getElementById('inv-report-total').textContent = 'Total do mês: ' + fmt(total);
+      }
+    }
+
+    function exportInvReport() {
+      const items = investments.filter(inv => {
+        const d = parseInvDate(inv.date);
+        return d.getMonth() === invViewMonth && d.getFullYear() === invViewYear;
+      });
+      if (!items.length) { alert('Nenhum lançamento neste mês para exportar.'); return; }
+      const total = items.reduce((a,b)=>a+b.value,0);
+      const mesAno = MONTHS[invViewMonth] + ' ' + invViewYear;
+      let txt = '╔══════════════════════════════════════════════════════════╗\n';
+      txt += '║       RELATÓRIO DE INVESTIMENTOS — ' + mesAno.toUpperCase().padEnd(21) + '║\n';
+      txt += '╚══════════════════════════════════════════════════════════╝\n\n';
+      txt += 'Data de emissão: ' + new Date().toLocaleDateString('pt-BR') + '\n\n';
+      txt += '─'.repeat(70) + '\n';
+      txt += 'DATA          CONTA/BANCO                  DESCRIÇÃO                VALOR\n';
+      txt += '─'.repeat(70) + '\n';
+      items.forEach(inv => {
+        txt += `${inv.date.padEnd(12)}  ${inv.cat.padEnd(28)}  ${inv.desc.substring(0,24).padEnd(24)}  ${fmt(inv.value).padStart(14)}\n`;
+      });
+      txt += '─'.repeat(70) + '\n';
+      txt += 'TOTAL: ' + fmt(total) + '\n\n';
+      txt += 'Gerado automaticamente pelo Controle Financeiro\n';
+      const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'investimentos_' + MONTHS[invViewMonth].toLowerCase() + '_' + invViewYear + '.txt';
+      a.click();
+    }
+
+    async function addInvestment() {
+      const desc = document.getElementById('inv-desc').value.trim();
+      const cat = document.getElementById('inv-cat').value;
+      const value = parseFloat(document.getElementById('inv-value').value);
+      if (!desc || !value || value <= 0) { alert('Preencha a descrição e o valor.'); return; }
+      const date = new Date().toLocaleDateString('pt-BR');
+      const row = { id: Date.now() + '', descricao: desc, cat, value, date };
+      setFormLoading('inv-desc', true);
+      investments.push({ ...row, desc });
+      saveLocal();
+      renderInvestimentos();
+      await sbInsert('investments', row);
+      document.getElementById('inv-desc').value = '';
+      document.getElementById('inv-value').value = '';
+      setFormLoading('inv-desc', false);
+    }
+
+    async function delInvestment(id) {
+      if (!confirm('Remover este investimento?')) return;
+      await sbDelete('investments', id);
+      investments = investments.filter(i => i.id !== id);
+      renderInvestimentos();
+    }
+
+    document.getElementById('inv-pwd').addEventListener('keydown', e => { if (e.key === 'Enter') checkInvestPassword(); });
+    document.getElementById('inv-desc').addEventListener('keydown', e => { if (e.key === 'Enter') addInvestment(); });
+    document.getElementById('inv-value').addEventListener('keydown', e => { if (e.key === 'Enter') addInvestment(); });
+    document.getElementById('i-desc').addEventListener('keydown', e => { if (e.key === 'Enter') addIncome(); });
+    document.getElementById('i-value').addEventListener('keydown', e => { if (e.key === 'Enter') addIncome(); });
+    document.getElementById('e-desc').addEventListener('keydown', e => { if (e.key === 'Enter') addExpense(); });
+    document.getElementById('e-value').addEventListener('keydown', e => { if (e.key === 'Enter') addExpense(); });
+    document.getElementById('r-desc').addEventListener('keydown', e => { if (e.key === 'Enter') addReimbursement(); });
+
+    // Inicializa — carrega tudo do Supabase
+    loadAll();
+  </script>
+</body>
+</html>
